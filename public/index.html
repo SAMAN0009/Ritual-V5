@@ -1,1 +1,213 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ritual – Daily Goal Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:#0f0e0d;color:#e8e4de;min-height:100vh}
+:root{--gold:#c9a84c;--gold-dim:#8a6d2f;--surface:#1a1917;--surface2:#242220;--border:#2e2c28;--text:#e8e4de;--muted:#8a8680;--success:#4a7c59;}
+#root{max-width:860px;margin:0 auto;padding:1.5rem 1rem 3rem}
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:90vh}
+.auth-box{width:100%;max-width:380px}
+.auth-logo{text-align:center;margin-bottom:2.2rem}
+.auth-logo h1{font-size:30px;font-weight:400;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+.auth-logo p{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.75rem}
+.auth-tabs{display:flex;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;padding:8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:inherit;transition:all 0.2s}
+.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;color:var(--text);font-family:inherit;outline:none;transition:border-color 0.15s}
+.field input:focus{border-color:var(--gold-dim)}
+.field input::placeholder{color:var(--muted)}
+.auth-btn{width:100%;padding:10px;border-radius:6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:none;background:var(--gold-dim);color:#fff;font-family:inherit;margin-top:0.4rem;transition:background 0.15s}
+.auth-btn:hover:not(:disabled){background:var(--gold)}
+.auth-btn:disabled{opacity:0.55;cursor:default}
+.auth-error{font-size:12px;color:#e87878;text-align:center;margin-top:0.6rem;min-height:16px}
+.auth-note{font-size:11px;color:var(--muted);text-align:center;margin-top:1rem;line-height:1.6}
+.chip-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;margin-top:1.25rem}
+.chips-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px 4px 6px;font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.15s}
+.chip:hover{border-color:var(--gold-dim);color:var(--gold)}
+.chip-av{width:20px;height:20px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:500;flex-shrink:0}
+#app-screen{display:none}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:1.75rem;flex-wrap:wrap}
+.topbar-left{flex:1;min-width:140px}
+.topbar-left h1{font-size:22px;font-weight:400;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+.topbar-date{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+.sync-bar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);letter-spacing:0.5px}
+.sync-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--success);transition:background 0.3s}
+.sync-dot.busy{background:var(--gold-dim)}.sync-dot.err{background:#e87878}
+.ubadge{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 12px 5px 5px}
+.ubadge-av{width:26px;height:26px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:500}
+.ubadge-name{font-size:12px;color:var(--text);letter-spacing:0.5px}
+.logout-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px;transition:color 0.15s;line-height:1}
+.logout-btn:hover{color:#e87878}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5rem;overflow-x:auto}
+.tab{padding:8px 16px;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all 0.2s;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;white-space:nowrap}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:hover:not(.active){color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:1rem}
+.sec-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.goal-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.goal-row:last-child{border-bottom:none}
+.ck-btn{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all 0.15s}
+.ck-btn.done{background:var(--success);border-color:var(--success);color:#fff}
+.ck-btn:hover:not(.done):not(:disabled){border-color:var(--gold);color:var(--gold)}
+.ck-btn:disabled{opacity:0.4;cursor:default}
+.goal-lbl{flex:1;font-size:14px;color:var(--text)}
+.goal-lbl.done{color:var(--muted);text-decoration:line-through}
+.streak{font-size:11px;color:var(--gold-dim);letter-spacing:1px;min-width:52px;text-align:right}
+.add-row{display:flex;gap:8px;margin-top:1rem}
+.add-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none}
+.add-row input:focus{border-color:var(--gold-dim)}
+.add-row input::placeholder{color:var(--muted)}
+.btn{padding:7px 15px;border-radius:6px;font-size:12px;letter-spacing:1px;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);font-family:inherit;text-transform:uppercase;transition:all 0.15s}
+.btn.primary{background:var(--gold-dim);border-color:var(--gold-dim);color:#fff}
+.btn.primary:hover{background:var(--gold);border-color:var(--gold)}
+.btn.danger:hover{border-color:#8b3a3a;color:#e87878}
+.del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 4px;opacity:0.4;transition:opacity 0.15s}
+.del-btn:hover{opacity:1;color:#e87878}
+.empty{text-align:center;padding:2rem;color:var(--muted);font-size:13px}
+.nav-btn{width:28px;height:28px;border-radius:50%;background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.15s;line-height:1}
+.nav-btn:hover{border-color:var(--gold-dim);color:var(--gold)}
+.date-nav{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.date-disp{font-size:13px;color:var(--text);flex:1;letter-spacing:0.5px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:0.75rem}
+.cal-hdr{font-size:10px;color:var(--muted);text-align:center;padding:4px 0}
+.cal-day{border-radius:3px;border:1px solid var(--border);padding:4px;min-height:44px;cursor:pointer;transition:background 0.15s;background:var(--surface2)}
+.cal-day.other{opacity:0.25;cursor:default}
+.cal-day.today{border-color:var(--gold-dim)}.cal-day.sel{border-color:var(--gold)}
+.cal-day:hover:not(.other){background:var(--surface)}
+.cal-dn{font-size:10px;color:var(--muted);margin-bottom:2px}
+.cal-day.today .cal-dn{color:var(--gold)}
+.pips{display:flex;flex-wrap:wrap;gap:2px}
+.pip{width:5px;height:5px;border-radius:50%}
+.pip.d{background:var(--success)}.pip.m{background:var(--border)}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.sc{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1rem;text-align:center}
+.sn{font-size:26px;color:var(--gold);font-weight:400;margin-bottom:3px}
+.sl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.pbw{margin-bottom:0.9rem}
+.pbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+.pbt{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.pbf{height:100%;background:var(--gold-dim);border-radius:2px;transition:width 0.4s}
+.pbf.hi{background:var(--success)}
+.info-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-val{color:var(--text)}
+</style>
+</head>
+<body>
+<div id="root">
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo"><h1>Ritual</h1><p>Daily Goal Tracker</p></div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="showAuthTab('login')">Sign in</button>
+        <button class="auth-tab" onclick="showAuthTab('register')">Create account</button>
+      </div>
+      <div id="login-form">
+        <div class="field"><label>Username</label>
+          <input id="l-user" type="text" placeholder="your username" autocomplete="username"
+            onkeydown="if(event.key==='Enter')document.getElementById('l-pass').focus()"/></div>
+        <div class="field"><label>Password</label>
+          <input id="l-pass" type="password" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <button class="auth-btn" id="login-btn" onclick="doLogin()">Sign in</button>
+        <div class="auth-error" id="login-err"></div>
+      </div>
+      <div id="register-form" style="display:none">
+        <div class="field"><label>Full name</label><input id="r-name" type="text" placeholder="your name"/></div>
+        <div class="field"><label>Username</label><input id="r-user" type="text" placeholder="choose a username"/></div>
+        <div class="field"><label>Password</label><input id="r-pass" type="password" placeholder="min 4 characters"/></div>
+        <div class="field"><label>Confirm password</label>
+          <input id="r-pass2" type="password" placeholder="repeat password"
+            onkeydown="if(event.key==='Enter')doRegister()"/></div>
+        <button class="auth-btn" id="register-btn" onclick="doRegister()">Create account</button>
+        <div class="auth-error" id="register-err"></div>
+      </div>
+      <div class="auth-note">Your progress is saved securely.</div>
+      <div id="chips-section" style="display:none">
+        <div class="chip-label">Existing accounts</div>
+        <div class="chips-wrap" id="user-chips"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-left"><h1>Ritual</h1><div class="topbar-date" id="topbar-date"></div></div>
+    <div class="sync-bar"><span class="sync-dot" id="sync-dot"></span><span id="sync-txt">Ready</span></div>
+    <div class="ubadge">
+      <div class="ubadge-av" id="topbar-av"></div>
+      <div class="ubadge-name" id="topbar-name"></div>
+      <button class="logout-btn" onclick="doLogout()" aria-label="Sign out"><i class="ti ti-logout" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today')">Today</button>
+    <button class="tab" onclick="switchTab('calendar')">Calendar</button>
+    <button class="tab" onclick="switchTab('summary')">Summary</button>
+    <button class="tab" onclick="switchTab('goals')">Manage goals</button>
+    <button class="tab" onclick="switchTab('account')">Account</button>
+  </div>
+  <div id="tab-today"></div>
+  <div id="tab-calendar" style="display:none"></div>
+  <div id="tab-summary" style="display:none"></div>
+  <div id="tab-goals" style="display:none"></div>
+  <div id="tab-account" style="display:none"></div>
+</div>
+</div>
+<script>
+const TAB_LIST=["today","calendar","summary","goals","account"];
+let currentUser=null,userData={goals:[],logs:{}},activeTab="today";
+let calMonth=null,calYear=null,smMonth=null,smYear=null,selDay=null;
+function sync(state,msg){const dot=document.getElementById("sync-dot"),txt=document.getElementById("sync-txt");if(!dot||!txt)return;dot.className="sync-dot"+(state==="ok"?"":state==="err"?" err":" busy");txt.textContent=msg;}
+async function driveRead(f){const r=await fetch("/api/drive",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"read",filename:f})});const d=await r.json();return d.data;}
+async function driveWrite(f,data){await fetch("/api/drive",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"write",filename:f,data})});}
+async function driveDelete(f){await fetch("/api/drive",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete",filename:f})});}
+const loadAccounts=()=>driveRead("ritual_accounts.json").then(r=>r||{});
+const saveAccounts=a=>driveWrite("ritual_accounts.json",a);
+const loadUserData=u=>driveRead(`ritual_user_${u}.json`).then(r=>r||{goals:[],logs:{}});
+const saveUserFile=(u,d)=>driveWrite(`ritual_user_${u}.json`,d);
+const CK=u=>"ritual_cache_"+u;
+function cacheGet(u){try{return JSON.parse(localStorage.getItem(CK(u)))||null;}catch(e){return null;}}
+function cachePut(u,d){try{localStorage.setItem(CK(u),JSON.stringify(d));}catch(e){}}
+async function save(){cachePut(currentUser,userData);sync("busy","Saving…");try{await saveUserFile(currentUser,userData);sync("ok","Synced ✓");}catch(e){sync("err","Saved locally");}}
+function initials(n){return(n||"?").split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);}
+function showAuthTab(t){document.querySelectorAll(".auth-tab").forEach((el,i)=>el.classList.toggle("active",["login","register"][i]===t));document.getElementById("login-form").style.display=t==="login"?"block":"none";document.getElementById("register-form").style.display=t==="register"?"block":"none";document.getElementById("login-err").textContent="";document.getElementById("register-err").textContent="";}
+async function renderChips(){sync("busy","Loading…");try{const accounts=await loadAccounts(),names=Object.keys(accounts);const sec=document.getElementById("chips-section"),chips=document.getElementById("user-chips");if(!names.length){sec.style.display="none";sync("ok","Ready");return;}sec.style.display="block";chips.innerHTML=names.map(u=>`<span class="chip" onclick="quickFill('${u}')"><span class="chip-av">${initials(accounts[u].name||u)}</span>${accounts[u].name||u}</span>`).join("");sync("ok","Ready");}catch(e){sync("err","Connection error");}}
+function quickFill(u){document.getElementById("l-user").value=u;document.getElementById("l-pass").focus();showAuthTab("login");}
+async function doLogin(){const u=document.getElementById("l-user").value.trim().toLowerCase(),p=document.getElementById("l-pass").value;const err=document.getElementById("login-err"),btn=document.getElementById("login-btn");if(!u||!p){err.textContent="Please fill in all fields.";return;}btn.disabled=true;btn.textContent="Signing in…";sync("busy","Signing in…");try{const accounts=await loadAccounts();if(!accounts[u]){err.textContent="Account not found.";btn.disabled=false;btn.textContent="Sign in";sync("err","");return;}if(accounts[u].password!==btoa(p)){err.textContent="Incorrect password.";btn.disabled=false;btn.textContent="Sign in";sync("err","");return;}localStorage.setItem("ritual_session",u);await loginUser(u,accounts[u].name);}catch(e){err.textContent="Error: "+e.message;btn.disabled=false;btn.textContent="Sign in";sync("err","Error");}}
+async function doRegister(){const name=document.getElementById("r-name").value.trim(),u=document.getElementById("r-user").value.trim().toLowerCase().replace(/\s+/g,""),p=document.getElementById("r-pass").value,p2=document.getElementById("r-pass2").value;const err=document.getElementById("register-err"),btn=document.getElementById("register-btn");if(!name||!u||!p||!p2){err.textContent="Please fill in all fields.";return;}if(u.length<3){err.textContent="Username must be at least 3 characters.";return;}if(p.length<4){err.textContent="Password must be at least 4 characters.";return;}if(p!==p2){err.textContent="Passwords do not match.";return;}btn.disabled=true;btn.textContent="Creating…";sync("busy","Creating account…");try{const accounts=await loadAccounts();if(accounts[u]){err.textContent="Username already taken.";btn.disabled=false;btn.textContent="Create account";sync("err","");return;}accounts[u]={name,password:btoa(p),created:new Date().toISOString()};await saveAccounts(accounts);await saveUserFile(u,{goals:[],logs:{}});localStorage.setItem("ritual_session",u);await loginUser(u,name);}catch(e){err.textContent="Error: "+e.message;btn.disabled=false;btn.textContent="Create account";sync("err","Error");}}
+async function loginUser(username,name){sync("busy","Loading your data…");currentUser=username;const cached=cacheGet(username);userData=cached||await loadUserData(username);if(!cached)cachePut(username,userData);calMonth=null;calYear=null;smMonth=null;smYear=null;selDay=null;activeTab="today";document.getElementById("auth-screen").style.display="none";document.getElementById("app-screen").style.display="block";document.getElementById("topbar-av").textContent=initials(name);document.getElementById("topbar-name").textContent=name;document.querySelectorAll(".tab").forEach((el,i)=>el.classList.toggle("active",i===0));TAB_LIST.forEach(t=>{document.getElementById("tab-"+t).style.display=t==="today"?"block":"none";});sync("ok","Synced ✓");renderAll();if(cached){loadUserData(username).then(f=>{userData=f;cachePut(username,f);renderAll();}).catch(()=>{});}}
+function doLogout(){localStorage.removeItem("ritual_session");currentUser=null;userData={goals:[],logs:{}};document.getElementById("app-screen").style.display="none";document.getElementById("auth-screen").style.display="flex";document.getElementById("l-user").value="";document.getElementById("l-pass").value="";document.getElementById("login-err").textContent="";document.getElementById("login-btn").disabled=false;document.getElementById("login-btn").textContent="Sign in";sync("ok","Ready");renderChips();}
+function dateKey(d){const dt=d||new Date();return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;}
+function todayKey(){return dateKey(new Date());}
+function toggleGoal(goalId,dk){if(!userData.logs[dk])userData.logs[dk]={};userData.logs[dk][goalId]=!userData.logs[dk][goalId];renderAll();save();}
+function getStreak(goalId){let s=0,d=new Date();while(true){const k=dateKey(d);if(userData.logs[k]&&userData.logs[k][goalId])s++;else break;d.setDate(d.getDate()-1);}return s;}
+function addGoal(){const inp=document.getElementById("new-goal-input");if(!inp)return;const name=inp.value.trim();if(!name)return;userData.goals.push({id:Date.now().toString(),name,created:todayKey()});inp.value="";renderAll();save();}
+function deleteGoal(id){if(!confirm("Delete this goal? History will remain."))return;userData.goals=userData.goals.filter(g=>g.id!==id);renderAll();save();}
+function switchTab(t){activeTab=t;document.querySelectorAll(".tab").forEach((el,i)=>el.classList.toggle("active",TAB_LIST[i]===t));TAB_LIST.forEach(tab=>document.getElementById("tab-"+tab).style.display=tab===t?"block":"none");renderAll();}
+function renderToday(){const el=document.getElementById("tab-today"),dk=todayKey(),log=userData.logs[dk]||{};const done=userData.goals.filter(g=>log[g.id]).length,total=userData.goals.length;let html=`<div class="card"><div class="sec-title">Today's goals</div>`;if(!total){html+=`<div class="empty">No goals yet — head to <b>Manage goals</b></div>`;}else{const pct=Math.round(done/total*100);html+=`<div class="pbw" style="margin-bottom:1.25rem"><div class="pbl"><span>${done} of ${total} complete</span><span>${pct}%</span></div><div class="pbt"><div class="pbf ${pct>=80?"hi":""}" style="width:${pct}%"></div></div></div>`;userData.goals.forEach(g=>{const checked=!!log[g.id],streak=getStreak(g.id);html+=`<div class="goal-row"><button class="ck-btn ${checked?"done":""}" onclick="toggleGoal('${g.id}','${dk}')"><i class="ti ti-check" aria-hidden="true"></i></button><span class="goal-lbl ${checked?"done":""}">${g.name}</span>${streak>1?`<span class="streak"><i class="ti ti-flame" aria-hidden="true"></i> ${streak}d</span>`:""}</div>`;});}el.innerHTML=html+`</div>`;}
+function renderCalendar(){const el=document.getElementById("tab-calendar"),now=new Date();if(calMonth===null){calMonth=now.getMonth();calYear=now.getFullYear();}const MN=["January","February","March","April","May","June","July","August","September","October","November","December"],DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];const fd=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate(),pdim=new Date(calYear,calMonth,0).getDate();let html=`<div class="card"><div class="date-nav"><button class="nav-btn" onclick="calNav(-1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><div class="date-disp">${MN[calMonth]} ${calYear}</div><button class="nav-btn" onclick="calNav(1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div><div class="cal-grid">`;DN.forEach(d=>html+=`<div class="cal-hdr">${d}</div>`);for(let i=0;i<fd;i++)html+=`<div class="cal-day other"><div class="cal-dn">${pdim-fd+i+1}</div></div>`;const td=now.getDate(),tm=now.getMonth(),ty=now.getFullYear();for(let d=1;d<=dim;d++){const dk=`${calYear}-${String(calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const isT=d===td&&calMonth===tm&&calYear===ty,isS=selDay===dk,log=userData.logs[dk]||{};let pips="";userData.goals.slice(0,8).forEach(g=>{pips+=`<div class="pip ${log[g.id]?"d":"m"}"></div>`;});html+=`<div class="cal-day ${isT?"today":""} ${isS?"sel":""}" onclick="selectDay('${dk}')"><div class="cal-dn">${d}</div><div class="pips">${pips}</div></div>`;}const rem=7-((fd+dim)%7);if(rem<7)for(let i=1;i<=rem;i++)html+=`<div class="cal-day other"><div class="cal-dn">${i}</div></div>`;html+=`</div></div>`;if(selDay){const log=userData.logs[selDay]||{},parts=selDay.split("-"),dd=new Date(+parts[0],+parts[1]-1,+parts[2]),dName=dd.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"}),isFut=selDay>todayKey();html+=`<div class="card"><div class="sec-title">${dName}</div>`;if(!userData.goals.length)html+=`<div class="empty">No goals yet</div>`;else userData.goals.forEach(g=>{const checked=!!log[g.id];html+=`<div class="goal-row"><button class="ck-btn ${checked?"done":""}" onclick="toggleGoal('${g.id}','${selDay}')" ${isFut?"disabled":""}><i class="ti ti-check" aria-hidden="true"></i></button><span class="goal-lbl ${checked?"done":""}">${g.name}</span></div>`;});html+=`</div>`;}el.innerHTML=html;}
+function calNav(dir){calMonth+=dir;if(calMonth<0){calMonth=11;calYear--;}if(calMonth>11){calMonth=0;calYear++;}renderCalendar();}
+function selectDay(dk){selDay=selDay===dk?null:dk;renderCalendar();}
+function renderSummary(){const el=document.getElementById("tab-summary"),now=new Date();if(smMonth===null){smMonth=now.getMonth();smYear=now.getFullYear();}const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];const dim=new Date(smYear,smMonth+1,0).getDate(),lastDay=smYear===now.getFullYear()&&smMonth===now.getMonth()?now.getDate():dim;let totalDone=0,perfectDays=0;const gs={};userData.goals.forEach(g=>{gs[g.id]={done:0,name:g.name};});for(let d=1;d<=lastDay;d++){const dk=`${smYear}-${String(smMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,log=userData.logs[dk]||{};let dd=0;userData.goals.forEach(g=>{if(log[g.id]){totalDone++;dd++;if(gs[g.id])gs[g.id].done++;}});if(userData.goals.length>0&&dd===userData.goals.length)perfectDays++;}const total=userData.goals.length*lastDay,pct=total>0?Math.round(totalDone/total*100):0;let html=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem"><button class="nav-btn" onclick="smNav(-1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><div class="date-disp">${MN[smMonth]} ${smYear}</div><button class="nav-btn" onclick="smNav(1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div><div class="sg"><div class="sc"><div class="sn">${pct}%</div><div class="sl">Overall rate</div></div><div class="sc"><div class="sn">${perfectDays}</div><div class="sl">Perfect days</div></div><div class="sc"><div class="sn">${totalDone}</div><div class="sl">Tasks done</div></div></div>`;if(userData.goals.length>0){html+=`<div class="card"><div class="sec-title">Goal breakdown</div>`;userData.goals.forEach(g=>{const s=gs[g.id];if(!s)return;const p=lastDay>0?Math.round(s.done/lastDay*100):0;html+=`<div class="pbw"><div class="pbl"><span>${s.name}</span><span>${s.done}/${lastDay} days · ${p}%</span></div><div class="pbt"><div class="pbf ${p>=80?"hi":""}" style="width:${p}%"></div></div></div>`;});html+=`</div><div class="card"><div class="sec-title">Monthly heatmap</div><div class="cal-grid">`;["S","M","T","W","T","F","S"].forEach(d=>html+=`<div class="cal-hdr">${d}</div>`);const fd=new Date(smYear,smMonth,1).getDay();for(let i=0;i<fd;i++)html+=`<div></div>`;for(let d=1;d<=dim;d++){const dk=`${smYear}-${String(smMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,log=userData.logs[dk]||{},done=userData.goals.filter(g=>log[g.id]).length,t=userData.goals.length,p=t?done/t:0,isFut=dk>todayKey();let bg="var(--border)";if(!isFut)bg=p===0?"var(--surface2)":p<0.5?"#3a5c42":p<1?"#4a7c59":"#5fa375";html+=`<div style="border-radius:3px;background:${bg};min-height:24px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)">${d}</div>`;}html+=`</div></div>`;}else{html+=`<div class="card"><div class="empty">Add goals to see your summary</div></div>`;}el.innerHTML=html;}
+function smNav(dir){smMonth+=dir;if(smMonth<0){smMonth=11;smYear--;}if(smMonth>11){smMonth=0;smYear++;}renderSummary();}
+function renderGoals(){const el=document.getElementById("tab-goals");let html=`<div class="card"><div class="sec-title">Your goals</div>`;if(!userData.goals.length)html+=`<div class="empty" style="padding:1rem 0">No goals yet. Add your first one!</div>`;else userData.goals.forEach(g=>{html+=`<div class="goal-row"><i class="ti ti-target" aria-hidden="true" style="color:var(--gold-dim);font-size:15px;flex-shrink:0"></i><span class="goal-lbl">${g.name}</span><button class="del-btn" onclick="deleteGoal('${g.id}')" aria-label="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button></div>`;});html+=`<div class="add-row"><input id="new-goal-input" type="text" placeholder="Add a new daily goal…" maxlength="60" onkeydown="if(event.key==='Enter')addGoal()"/><button class="btn primary" onclick="addGoal()">Add</button></div></div>`;el.innerHTML=html;}
+function renderAccount(){document.getElementById("tab-account").innerHTML=`<div class="card"><div class="sec-title">Profile</div><div class="info-row"><span>Username</span><span class="info-val">@${currentUser}</span></div><div class="info-row"><span>Goals active</span><span class="info-val">${userData.goals.length}</span></div><div class="info-row"><span>Days with activity</span><span class="info-val">${Object.keys(userData.logs).length}</span></div></div><div class="card"><div class="sec-title">Change password</div><div class="field"><label>Current password</label><input id="cp-old" type="password" placeholder="••••••••"/></div><div class="field"><label>New password</label><input id="cp-new" type="password" placeholder="min 4 characters"/></div><div class="field"><label>Confirm new password</label><input id="cp-new2" type="password" placeholder="repeat" onkeydown="if(event.key==='Enter')changePassword()"/></div><button class="btn primary" onclick="changePassword()">Update password</button><div class="auth-error" id="cp-err"></div></div><div class="card"><div class="sec-title">Danger zone</div><p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.7">Deleting your account removes all your data permanently.</p><button class="btn danger" onclick="deleteAccount()">Delete my account</button></div>`;}
+async function changePassword(){const old=document.getElementById("cp-old").value,nw=document.getElementById("cp-new").value,nw2=document.getElementById("cp-new2").value,err=document.getElementById("cp-err");if(!old||!nw||!nw2){err.textContent="Please fill in all fields.";return;}if(nw.length<4){err.textContent="New password must be at least 4 characters.";return;}if(nw!==nw2){err.textContent="New passwords do not match.";return;}err.textContent="Updating…";sync("busy","Updating…");try{const accounts=await loadAccounts();if(accounts[currentUser].password!==btoa(old)){err.textContent="Current password is incorrect.";sync("err","Error");return;}accounts[currentUser].password=btoa(nw);await saveAccounts(accounts);err.style.color="var(--success)";err.textContent="Password updated!";["cp-old","cp-new","cp-new2"].forEach(id=>document.getElementById(id).value="");sync("ok","Saved");setTimeout(()=>{err.textContent="";err.style.color="";},3000);}catch(e){err.textContent="Error: "+e.message;sync("err","Error");}}
+async function deleteAccount(){if(!confirm(`Delete "@${currentUser}"? Cannot be undone.`))return;if(!confirm("ALL your data will be deleted. Sure?"))return;sync("busy","Deleting…");try{const accounts=await loadAccounts();delete accounts[currentUser];await saveAccounts(accounts);await driveDelete(`ritual_user_${currentUser}.json`);localStorage.removeItem(CK(currentUser));doLogout();}catch(e){sync("err","Error: "+e.message);}}
+function renderAll(){if(!currentUser)return;document.getElementById("topbar-date").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});if(activeTab==="today")renderToday();else if(activeTab==="calendar")renderCalendar();else if(activeTab==="summary")renderSummary();else if(activeTab==="goals")renderGoals();else if(activeTab==="account")renderAccount();}
+async function init(){sync("ok","Ready");const session=localStorage.getItem("ritual_session");if(session){try{sync("busy","Reconnecting…");const accounts=await loadAccounts();if(accounts[session]){await loginUser(session,accounts[session].name);return;}localStorage.removeItem("ritual_session");}catch(e){sync("err","Could not reconnect");}}document.getElementById("auth-screen").style.display="flex";renderChips();}
+init();
+</script>
+</body>
+</html>
